@@ -15,9 +15,10 @@ export function VariableList({ variables, selected, onToggleSelected, revealSele
     <div className="variables">
       <div className="variables__head" aria-hidden>
         <span />
-        <span>Key</span>
+        <span className="variables__key-heading">Key <span aria-hidden>⌃⌄</span></span>
         <span>Value</span>
         <span>Environment</span>
+        <span />
       </div>
       <ul>
         {variables.map((variable) => (

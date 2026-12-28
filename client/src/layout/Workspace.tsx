@@ -9,12 +9,26 @@ import './workspace.css';
 export function Workspace({ connection }: { connection: Connection }) {
   const { pathname } = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(pathname === '/');
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    const saved = window.localStorage.getItem('gvm-theme');
+    return saved === 'light' ? 'light' : 'dark';
+  });
 
   useEffect(() => setIsMenuOpen(pathname === '/'), [pathname]);
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    window.localStorage.setItem('gvm-theme', theme);
+  }, [theme]);
 
   return (
     <div className="workspace">
-      <TopBar connection={connection} isMenuOpen={isMenuOpen} onToggleMenu={() => setIsMenuOpen(!isMenuOpen)} />
+      <TopBar
+        connection={connection}
+        isMenuOpen={isMenuOpen}
+        theme={theme}
+        onToggleTheme={() => setTheme((current) => current === 'dark' ? 'light' : 'dark')}
+        onToggleMenu={() => setIsMenuOpen(!isMenuOpen)}
+      />
       <aside className={isMenuOpen ? 'sidebar sidebar--open' : 'sidebar'}>
         <NamespaceBrowser />
       </aside>

@@ -27,12 +27,12 @@ export function VariableValue({ variable, reveal = false }: { variable: Variable
 
   return (
     <div className="value">
-      <code className={isRevealed || reveal ? 'value__text' : 'value__text value__text--concealed'}>
-        {isRevealed || reveal ? value : CONCEALED}
+      <code className={isRevealed ? 'value__text' : 'value__text value__text--concealed'}>
+        {isRevealed ? value : CONCEALED}
       </code>
       <IconButton
-        icon={isRevealed || reveal ? EyeOff : Eye}
-        label={`${isRevealed || reveal ? 'Conceal' : 'Reveal'} value of ${key}`}
+        icon={isRevealed ? EyeOff : Eye}
+        label={`${isRevealed ? 'Conceal' : 'Reveal'} value of ${key}`}
         onClick={() => setRevealOverride(!isRevealed)}
       />
       <IconButton icon={Copy} label={`Copy value of ${key}`} onClick={copy} />

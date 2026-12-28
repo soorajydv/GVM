@@ -1,4 +1,4 @@
-import { LogOut, Menu } from 'lucide-react';
+import { LogOut, Menu, Moon, Sun } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button, IconButton } from '../components/Button';
 import { useToast } from '../components/Toaster';
@@ -8,10 +8,12 @@ import type { Connection } from '../types';
 interface TopBarProps {
   connection: Connection;
   isMenuOpen: boolean;
+  theme: 'dark' | 'light';
+  onToggleTheme: () => void;
   onToggleMenu: () => void;
 }
 
-export function TopBar({ connection, isMenuOpen, onToggleMenu }: TopBarProps) {
+export function TopBar({ connection, isMenuOpen, theme, onToggleTheme, onToggleMenu }: TopBarProps) {
   const disconnect = useDisconnect();
   const toast = useToast();
 
@@ -31,6 +33,12 @@ export function TopBar({ connection, isMenuOpen, onToggleMenu }: TopBarProps) {
       <p className="topbar__account">
         @{connection.user.username} on {new URL(connection.gitlabUrl).host}
       </p>
+      <IconButton
+        icon={theme === 'dark' ? Sun : Moon}
+        label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+        className="topbar__theme"
+        onClick={onToggleTheme}
+      />
       <Button
         icon={LogOut}
         busy={disconnect.isPending}
