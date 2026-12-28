@@ -1,8 +1,8 @@
 .workspace {
   height: 100dvh;
   display: grid;
-  grid-template: 70px minmax(0, 1fr) / 360px minmax(0, 1fr);
-  grid-template-areas: 'topbar topbar' 'sidebar main';
+  grid-template: 70px minmax(0, 1fr) / var(--sidebar-width, 360px) 7px minmax(0, 1fr);
+  grid-template-areas: 'topbar topbar topbar' 'sidebar resizer main';
 }
 
 .topbar {
@@ -67,6 +67,32 @@
   overflow-y: auto;
 }
 
+.workspace__resizer {
+  grid-area: resizer;
+  position: relative;
+  z-index: 1;
+  cursor: col-resize;
+  touch-action: none;
+  background: var(--line);
+}
+
+.workspace__resizer::after {
+  content: '';
+  position: absolute;
+  inset: 0 -5px;
+}
+
+.workspace__resizer:hover,
+.workspace__resizer:focus-visible,
+.workspace--resizing .workspace__resizer {
+  background: var(--accent);
+}
+
+.workspace--resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+
 .scrim {
   display: none;
 }
@@ -75,6 +101,10 @@
   .workspace {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: 'topbar' 'main';
+  }
+
+  .workspace__resizer {
+    display: none;
   }
 
   .topbar__menu {

@@ -39,11 +39,19 @@
 
 .toolbar .search {
   flex: 1 1 340px;
+  min-width: 240px;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+}
+
+.toolbar .search input {
   min-height: 42px;
-  border: 1px solid var(--control-line);
+  border-color: var(--control-line);
   border-radius: var(--radius-large);
   background: var(--bg);
-  padding-inline: 12px;
 }
 
 .toolbar .button {
