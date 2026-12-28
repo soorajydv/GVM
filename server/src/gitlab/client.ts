@@ -1,7 +1,11 @@
+import { setTimeout as sleep } from 'node:timers/promises';
 import { HttpError, toHttpError } from './errors.js';
 
 const REQUEST_TIMEOUT_MS = 20_000;
 const MAX_PAGE_SIZE = 100;
+/** GitLab counts most limits per minute, so this outlasts one full window. */
+const MAX_RATE_LIMIT_WAIT_MS = 90_000;
+const FIRST_BACKOFF_MS = 5_000;
 
 export type QueryParams = Record<string, string | number | boolean | undefined>;
 
@@ -16,8 +20,17 @@ interface RequestOptions {
   body?: unknown;
 }
 
+/** GitLab does not always say how long to wait; back off exponentially when it does not. */
+function rateLimitDelay(response: Response, attempt: number): number {
+  const seconds = Number(response.headers.get('retry-after'));
+  return seconds > 0 ? seconds * 1000 : FIRST_BACKOFF_MS * 2 ** attempt;
+}
+
 /** Thin wrapper over the GitLab REST API. Knows about HTTP, not about resources. */
 export class GitlabClient {
+  /** Shared by all requests, so that one hitting the rate limit holds back the others too. */
+  private pausedUntil = 0;
+
   constructor(
     private readonly baseUrl: string,
     private readonly token: string,
@@ -46,7 +59,24 @@ export class GitlabClient {
     return items;
   }
 
-  private async send(path: string, { method = 'GET', query = {}, body }: RequestOptions): Promise<Response> {
+  /** Waits and retries when rate limited. Safe for any method: GitLab rejects those requests unprocessed. */
+  private async send(path: string, options: RequestOptions): Promise<Response> {
+    const deadline = Date.now() + MAX_RATE_LIMIT_WAIT_MS;
+    for (let attempt = 0; ; attempt++) {
+      const pause = this.pausedUntil - Date.now();
+      if (pause > 0) await sleep(pause);
+
+      const response = await this.sendOnce(path, options);
+      if (response.ok) return response;
+
+      const resumeAt = Date.now() + rateLimitDelay(response, attempt);
+      if (response.status !== 429 || resumeAt > deadline) throw await toHttpError(response);
+      await response.body?.cancel();
+      this.pausedUntil = Math.max(this.pausedUntil, resumeAt);
+    }
+  }
+
+  private async sendOnce(path: string, { method = 'GET', query = {}, body }: RequestOptions): Promise<Response> {
     let response: Response;
     try {
       response = await fetch(this.buildUrl(path, query), {
@@ -71,7 +101,6 @@ export class GitlabClient {
     if (response.status >= 300 && response.status < 400) {
       throw new HttpError(502, 'GitLab redirected the request. Use the final URL of your instance, including https://.');
     }
-    if (!response.ok) throw await toHttpError(response);
     return response;
   }
 

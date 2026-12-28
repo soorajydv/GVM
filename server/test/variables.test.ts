@@ -1,5 +1,6 @@
-import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import type { Variable } from '../src/gitlab/variables.js';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import type { GitlabClient } from '../src/gitlab/client.js';
+import { deleteVariable, updateVariable, type Variable } from '../src/gitlab/variables.js';
 import { startTestApp } from './helpers.js';
 import { FORBIDDEN_GROUP_ID } from './mock/gitlab.js';
 
@@ -50,6 +51,30 @@ test('only touches the variable in the requested scope', async () => {
   expect(scopes).toEqual(['production']);
   expect((await app.api('DELETE', `${path}/API_BASE_URL?scope=staging`)).status).toBe(404);
   expect((await app.api('DELETE', `${path}/API_BASE_URL`)).status).toBe(400);
+});
+
+test('checks the scope first, unless the caller vouches that the key has no other', async () => {
+  const request = vi.fn(async () => ({ key: 'A', value: 'x', environment_scope: 'production' }));
+  const client = { request } as unknown as GitlabClient;
+  const ref = { owner: 'groups', ownerId: 1, key: 'A', scope: '*' } as const;
+
+  await expect(updateVariable(client, ref, { value: 'x' })).rejects.toMatchObject({ status: 409 });
+  await expect(deleteVariable(client, ref)).rejects.toMatchObject({ status: 409 });
+  expect(request).toHaveBeenCalledTimes(2);
+
+  request.mockClear();
+  await updateVariable(client, { ...ref, onlyScope: true }, { value: 'x' });
+  await deleteVariable(client, { ...ref, onlyScope: true });
+  expect(request.mock.calls).toMatchObject([
+    ['/groups/1/variables/A', { method: 'PUT', query: { 'filter[environment_scope]': '*' } }],
+    ['/groups/1/variables/A', { method: 'DELETE', query: { 'filter[environment_scope]': '*' } }],
+  ]);
+});
+
+test('accepts onlyScope over HTTP', async () => {
+  const path = '/projects/101/variables/DATABASE_PASSWORD?scope=*&onlyScope=true';
+  expect((await app.api('PUT', path, { value: 'new-password' })).body.value).toBe('new-password');
+  expect((await app.api('DELETE', path)).status).toBe(204);
 });
 
 test('changes only the value when nothing else is sent', async () => {

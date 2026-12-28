@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import type { Variable } from '../../types';
 import { checkEntries, usedEntries } from './envChecks';
 import { parseEnv, serializeEnv } from './envFormat';
-import { buildImportPlan } from './importPlan';
+import { buildImportPlan, keysOnlyInScope } from './importPlan';
 import { buildPreviewRows } from './previewRows';
 
 const variable = (key: string, value: string | null, extra: Partial<Variable> = {}): Variable => ({
@@ -129,4 +129,10 @@ describe('buildImportPlan', () => {
     const created = buildImportPlan({ ...base, maskNew: true }).changes.filter((c) => c.action === 'create');
     expect(created.map(({ key, masked }) => [key, masked])).toEqual([['NEW', true], ['TINY', false]]);
   });
+});
+
+test('keysOnlyInScope leaves out keys that also exist in another environment', () => {
+  const production = { environmentScope: 'production' };
+  const variables = [variable('ONLY', '1'), variable('BOTH', '1'), variable('BOTH', '2', production), variable('OTHER', '1', production)];
+  expect([...keysOnlyInScope(variables, '*')]).toEqual(['ONLY']);
 });

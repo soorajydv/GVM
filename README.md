@@ -38,6 +38,13 @@ Variables are matched by key within the chosen environment. Existing ones only g
 other settings stay the same. Keys that are new in the file are added. Variables missing from the file
 are deleted only if you tick that option. Any ordinary `.env` file works, not just downloaded ones.
 
+## Rate limits
+
+GitLab has no API for changing several variables at once, so an import sends separate requests for each
+one. When GitLab answers `429 Too Many Requests`, the server pauses for as long as GitLab asks and then
+continues, so a large import can stand still for up to a minute or so. A request that would have to wait
+longer than 90 seconds fails; choose **Apply** again later to continue with the changes that are left.
+
 ## How it is organised
 
 ```

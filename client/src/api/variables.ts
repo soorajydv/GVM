@@ -6,11 +6,14 @@ export interface VariableOwner {
   id: number;
 }
 
-type VariableRef = Pick<Variable, 'key' | 'environmentScope'>;
+interface VariableRef extends Pick<Variable, 'key' | 'environmentScope'> {
+  /** Set when a fresh list shows the key in no other scope. Saves the server a request to check that. */
+  onlyScope?: boolean;
+}
 
 const collectionPath = ({ kind, id }: VariableOwner) => `/${kind}s/${id}/variables`;
-const itemPath = (owner: VariableOwner, { key, environmentScope }: VariableRef) =>
-  `${collectionPath(owner)}/${encodeURIComponent(key)}?${new URLSearchParams({ scope: environmentScope })}`;
+const itemPath = (owner: VariableOwner, { key, environmentScope, onlyScope }: VariableRef) =>
+  `${collectionPath(owner)}/${encodeURIComponent(key)}?${new URLSearchParams({ scope: environmentScope, ...(onlyScope && { onlyScope: 'true' }) })}`;
 
 export const listVariables = (owner: VariableOwner) => http<Variable[]>('GET', collectionPath(owner));
 

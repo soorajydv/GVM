@@ -23,7 +23,7 @@ export const createVariableSchema = z.object({
 export const updateVariableSchema = z.object({ ...attributes, value: z.string() }).partial();
 
 export const variableParamsSchema = z.object({ key: z.string().min(1) });
-export const variableScopeSchema = z.object({ scope: z.string().min(1) });
+export const variableScopeSchema = z.object({ scope: z.string().min(1), onlyScope: z.stringbool().default(false) });
 
 export type CreateVariableInput = z.infer<typeof createVariableSchema>;
 export type UpdateVariableInput = z.infer<typeof updateVariableSchema>;

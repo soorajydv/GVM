@@ -25,6 +25,12 @@ interface PlanInput {
   deleteMissing: boolean;
 }
 
+/** Keys that exist in `scope` and in no other environment. */
+export function keysOnlyInScope(variables: Variable[], scope: string): Set<string> {
+  const elsewhere = new Set(variables.filter((v) => v.environmentScope !== scope).map((v) => v.key));
+  return new Set(variables.filter((v) => v.environmentScope === scope && !elsewhere.has(v.key)).map((v) => v.key));
+}
+
 /** Compares a file with the variables of one environment. Other environments are never touched. */
 export function buildImportPlan({ entries, variables, scope, maskNew, deleteMissing }: PlanInput): ImportPlan {
   const inScope = variables.filter((variable) => variable.environmentScope === scope);

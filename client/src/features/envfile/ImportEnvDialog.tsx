@@ -152,6 +152,11 @@ export function ImportEnvDialog({ owner, knownScopes, onClose }: ImportEnvDialog
             {countOf(errorCount, 'line')} could not be read. Fix the file and choose it again to continue.
           </p>
         )}
+        {importer.error && (
+          <p className="form-error" role="alert">
+            The import did not start. {importer.error.message}
+          </p>
+        )}
         {applied && failures && failures.size > 0 && (
           <p className="form-error" role="alert">
             {applied.size} changed, {failures.size} failed. See the preview for details.

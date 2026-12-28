@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { createVariable, deleteVariable, updateVariable, type VariableOwner } from '../api/variables';
-import type { Change } from '../features/envfile/importPlan';
+import { createVariable, deleteVariable, listVariables, updateVariable, type VariableOwner } from '../api/variables';
+import { keysOnlyInScope, type Change } from '../features/envfile/importPlan';
 import { variablesKey } from './useVariables';
 
 const PARALLEL_REQUESTS = 4;
@@ -11,10 +11,22 @@ export interface ImportResult {
   failures: Map<string, string>;
 }
 
-async function applyChange(owner: VariableOwner, scope: string, change: Change): Promise<void> {
-  if (change.action === 'delete') return deleteVariable(owner, change.variable);
+/**
+ * One fresh list replaces a check per variable. Keys it does not vouch for are still checked one by one.
+ * New variables need no check, so an import that only adds skips the list.
+ */
+async function loadKeysOnlyInScope(owner: VariableOwner, scope: string, changes: Change[]): Promise<Set<string>> {
+  if (changes.every((change) => change.action === 'create')) return new Set();
+  return keysOnlyInScope(await listVariables(owner), scope);
+}
+
+async function applyChange(owner: VariableOwner, scope: string, change: Change, onlyScope: boolean): Promise<void> {
+  if (change.action === 'delete') return deleteVariable(owner, { ...change.variable, onlyScope });
   // Only the value is sent, so every other setting stays as it is in GitLab.
-  if (change.action === 'update') return void (await updateVariable(owner, change.variable, { value: change.value }));
+  if (change.action === 'update') {
+    await updateVariable(owner, { ...change.variable, onlyScope }, { value: change.value });
+    return;
+  }
 
   const created = await createVariable(owner, {
     key: change.key,
@@ -42,11 +54,12 @@ export function useImportVariables(owner: VariableOwner) {
       const result: ImportResult = { applied: new Set(), failures: new Map() };
       const queue = [...changes];
       setFinishedCount(0);
+      const safeKeys = await loadKeysOnlyInScope(owner, scope, changes);
 
       const work = async () => {
         for (let change = queue.shift(); change; change = queue.shift()) {
           try {
-            await applyChange(owner, scope, change);
+            await applyChange(owner, scope, change, safeKeys.has(change.key));
             result.applied.add(change.key);
           } catch (error) {
             result.failures.set(change.key, error instanceof Error ? error.message : 'Unknown error');

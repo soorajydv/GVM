@@ -11,6 +11,8 @@ export interface VariableRef {
   ownerId: number;
   key: string;
   scope: string;
+  /** The caller just saw this key in no other scope, so there is no other variable GitLab could resolve it to. */
+  onlyScope?: boolean;
 }
 
 export interface Variable {
@@ -57,6 +59,7 @@ const toGitlab = (input: UpdateVariableInput) => ({
  * the scope filter on groups). Refuse to touch anything but the exact match.
  */
 async function assertExactMatch(client: GitlabClient, ref: VariableRef): Promise<void> {
+  if (ref.onlyScope) return;
   const found = fromGitlab(await client.request<GitlabVariable>(itemPath(ref), { query: scopeFilter(ref.scope) }));
   if (found.environmentScope !== ref.scope) {
     throw new HttpError(409, `${ref.key} no longer exists in scope "${ref.scope}". Refresh and try again.`);

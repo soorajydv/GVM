@@ -25,7 +25,7 @@ export function variablesRoutes(owner: VariableOwner): Router {
     owner,
     ownerId: ownerIdOf(req),
     key: variableParamsSchema.parse(req.params).key,
-    scope: variableScopeSchema.parse(req.query).scope,
+    ...variableScopeSchema.parse(req.query),
   });
 
   router.get('/', async (req, res) => {
