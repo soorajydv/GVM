@@ -5,6 +5,9 @@ import { VariableValue } from './VariableValue';
 
 interface VariableRowProps {
   variable: Variable;
+  selected: boolean;
+  onToggleSelected: () => void;
+  revealSelected: boolean;
   onEdit: () => void;
   onDelete: () => void;
 }
@@ -18,10 +21,11 @@ const tagsOf = (variable: Variable): string[] =>
     variable.raw && 'Not expanded',
   ].filter((tag) => tag !== false);
 
-export function VariableRow({ variable, onEdit, onDelete }: VariableRowProps) {
+export function VariableRow({ variable, selected, onToggleSelected, revealSelected, onEdit, onDelete }: VariableRowProps) {
   const tags = tagsOf(variable);
   return (
     <li className="variable">
+      <label className="variable__select"><input type="checkbox" checked={selected} onChange={onToggleSelected} aria-label={`Select ${variable.key} (${variable.environmentScope})`} /></label>
       <div className="variable__key">
         <span className="mono">{variable.key}</span>
         {variable.description && <p>{variable.description}</p>}
@@ -34,7 +38,7 @@ export function VariableRow({ variable, onEdit, onDelete }: VariableRowProps) {
         )}
       </div>
       <div className="variable__value">
-        <VariableValue variable={variable} />
+        <VariableValue variable={variable} reveal={selected && revealSelected} />
       </div>
       <div className="variable__scope mono" title="Environment scope">
         {variable.environmentScope === '*' ? '* (all)' : variable.environmentScope}

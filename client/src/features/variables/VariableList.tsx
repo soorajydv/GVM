@@ -3,14 +3,18 @@ import { VariableRow } from './VariableRow';
 
 interface VariableListProps {
   variables: Variable[];
+  selected: Set<string>;
+  onToggleSelected: (variable: Variable) => void;
+  revealSelected: boolean;
   onEdit: (variable: Variable) => void;
   onDelete: (variable: Variable) => void;
 }
 
-export function VariableList({ variables, onEdit, onDelete }: VariableListProps) {
+export function VariableList({ variables, selected, onToggleSelected, revealSelected, onEdit, onDelete }: VariableListProps) {
   return (
     <div className="variables">
       <div className="variables__head" aria-hidden>
+        <span />
         <span>Key</span>
         <span>Value</span>
         <span>Environment</span>
@@ -20,6 +24,9 @@ export function VariableList({ variables, onEdit, onDelete }: VariableListProps)
           <VariableRow
             key={`${variable.key}:${variable.environmentScope}`}
             variable={variable}
+            selected={selected.has(`${variable.key}:${variable.environmentScope}`)}
+            onToggleSelected={() => onToggleSelected(variable)}
+            revealSelected={revealSelected}
             onEdit={() => onEdit(variable)}
             onDelete={() => onDelete(variable)}
           />
