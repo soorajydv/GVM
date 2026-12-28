@@ -2,7 +2,7 @@ import type { CheckedEntry } from './envChecks';
 import type { EnvLineError } from './envFormat';
 import type { Change, ImportPlan } from './importPlan';
 
-export type RowStatus = Change['action'] | 'same' | 'ignored' | 'skipped' | 'error';
+export type RowStatus = Change['action'] | 'same' | 'ignored' | 'skipped' | 'error' | 'missing';
 
 export interface PreviewRow {
   /** Missing for variables that are only in GitLab. */
@@ -46,9 +46,14 @@ export function buildPreviewRows(entries: CheckedEntry[], errors: EnvLineError[]
     ),
   ].sort((a, b) => (a.line ?? 0) - (b.line ?? 0));
 
-  const deletedRows = plan.changes
-    .filter((change) => change.action === 'delete')
-    .map((change): PreviewRow => ({ key: change.key, status: 'delete', before: beforeOf(change), notes: [], canChoose: false }));
+  const deletedKeys = new Set(plan.changes.filter((change) => change.action === 'delete').map(({ key }) => key));
+  const missingRows = plan.missing.map((variable): PreviewRow => ({
+    key: variable.key,
+    status: deletedKeys.has(variable.key) ? 'delete' : 'missing',
+    before: variable.value ?? '(hidden)',
+    notes: [],
+    canChoose: false,
+  }));
 
-  return [...fileRows, ...deletedRows];
+  return [...fileRows, ...missingRows];
 }

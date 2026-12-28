@@ -9,6 +9,7 @@ const STATUS_LABELS: Record<RowStatus, string> = {
   ignored: 'Not used',
   skipped: 'Skipped',
   error: 'Error',
+  missing: 'Not in file',
 };
 
 interface PreviewItemProps {
