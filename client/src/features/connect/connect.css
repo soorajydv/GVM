@@ -1,0 +1,23 @@
+.connect {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+}
+
+.connect__form {
+  width: min(400px, 100%);
+  display: grid;
+  gap: 18px;
+}
+
+.connect__form h1 {
+  font-size: 1.625rem;
+  letter-spacing: -0.02em;
+  margin-top: 6px;
+}
+
+.connect__form > p:not([role]) {
+  color: var(--muted);
+  margin-top: -10px;
+}

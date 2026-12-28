@@ -1,0 +1,68 @@
+:root {
+  color-scheme: light dark;
+
+  --bg: light-dark(#f4f7f6, #0f1413);
+  --surface: light-dark(#ffffff, #171d1b);
+  --hover: light-dark(#ebf0ee, #222a28);
+  --line: light-dark(#d9e1de, #2b3532);
+  --control-line: light-dark(#84928d, #6b7a75);
+  --text: light-dark(#15201d, #e5ecea);
+  --muted: light-dark(#566560, #98a8a3);
+  --accent: light-dark(#0a6c5b, #58c9ae);
+  --accent-soft: light-dark(#dff0ec, #17352e);
+  --on-accent: light-dark(#ffffff, #06231c);
+  --danger: light-dark(#b3261e, #ff9289);
+  --on-danger: light-dark(#ffffff, #3a0905);
+  --warning: light-dark(#8a5300, #f0b760);
+  --scrim: rgb(5 15 12 / 45%);
+  --shadow: 0 12px 40px rgb(5 15 12 / 22%);
+
+  --radius: 6px;
+  --radius-large: 10px;
+  --font: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'Cascadia Code', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  font: 0.9375rem/1.5 var(--font);
+  color: var(--text);
+  background: var(--bg);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+p,
+fieldset {
+  margin: 0;
+}
+
+h1,
+h2 {
+  line-height: 1.25;
+  font-weight: 650;
+}
+
+code,
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
