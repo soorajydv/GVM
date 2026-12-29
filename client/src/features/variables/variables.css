@@ -365,6 +365,19 @@
   gap: 16px;
 }
 
+.scope-action {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 10px 0;
+  color: var(--text);
+}
+
+.scope-action input {
+  margin-top: 3px;
+  accent-color: var(--accent);
+}
+
 @media (max-width: 480px) {
   .variables-page {
     padding: 20px 14px 48px;

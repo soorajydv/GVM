@@ -1,4 +1,4 @@
-import { Download, Eye, EyeOff, Leaf, Plus, RefreshCw, Shield, ShieldOff, Upload } from 'lucide-react';
+import { ArrowRightLeft, Download, Eye, EyeOff, Leaf, Plus, RefreshCw, Shield, ShieldOff, Upload } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
 import type { VariableOwner } from '../../api/variables';
@@ -13,11 +13,12 @@ import { DownloadEnvDialog } from '../envfile/DownloadEnvDialog';
 import { ImportEnvDialog } from '../envfile/ImportEnvDialog';
 import { DeleteVariableDialog } from './DeleteVariableDialog';
 import { NamespaceHeader } from './NamespaceHeader';
+import { MoveCopyVariablesDialog } from './MoveCopyVariablesDialog';
 import { VariableDialog } from './VariableDialog';
 import { VariableResults } from './VariableResults';
 import './variables.css';
 
-type OpenDialog = { type: 'create' | 'import' | 'download' } | { type: 'edit' | 'delete'; variable: Variable } | null;
+type OpenDialog = { type: 'create' | 'import' | 'download' | 'move-copy' } | { type: 'edit' | 'delete'; variable: Variable } | null;
 
 export function VariablesPage({ kind }: { kind: NamespaceKind }) {
   const id = Number(useParams().id);
@@ -105,6 +106,7 @@ function NamespaceVariables({ owner }: { owner: VariableOwner }) {
             <label className="select-all"><input type="checkbox" checked={allFilteredSelected} onChange={toggleAll} /> Select all {filteredVariables.length} shown</label>
             {selectedVariables.length > 0 && <>
               <span className="bulk-toolbar__count">{selectedVariables.length} selected</span>
+              <Button icon={ArrowRightLeft} onClick={() => setDialog({ type: 'move-copy' })}>Change / copy environment</Button>
               <Button icon={Eye} disabled={save.isPending} onClick={() => updateSelected('masked', false)}>Unmask</Button>
               <Button icon={EyeOff} disabled={save.isPending} onClick={() => updateSelected('masked', true)}>Mask</Button>
               <Button icon={Shield} disabled={save.isPending} onClick={() => updateSelected('protected', true)}>Protect</Button>
@@ -135,6 +137,13 @@ function NamespaceVariables({ owner }: { owner: VariableOwner }) {
       {dialog?.type === 'download' && namespace && query.data && (
         <DownloadEnvDialog namespace={namespace} variables={query.data} onClose={closeDialog} />
       )}
+      {dialog?.type === 'move-copy' && <MoveCopyVariablesDialog
+        owner={owner}
+        variables={selectedVariables}
+        knownScopes={knownScopes}
+        onClose={closeDialog}
+        onComplete={() => { setSelected(new Set()); closeDialog(); }}
+      />}
       {dialog?.type === 'edit' && (
         <VariableDialog owner={owner} variable={dialog.variable} knownScopes={knownScopes} onClose={closeDialog} />
       )}
